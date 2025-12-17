@@ -1,8 +1,8 @@
 import { Layout } from "@/components/layout";
 import { ProductCard } from "@/components/product-card";
 import { useStore } from "@/lib/store-context";
-import { useLocation } from "wouter";
-import { useState, useMemo } from "react";
+import { useLocation, useSearch } from "wouter";
+import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -11,22 +11,21 @@ import { Filter } from "lucide-react";
 
 export default function Home() {
   const { products } = useStore();
-  const [location] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
-  const initialCategory = searchParams.get("category") || "All";
-  const initialSearch = searchParams.get("search") || "";
+  const searchString = useSearch();
+  const searchParams = new URLSearchParams(searchString);
+  
+  const categoryFromUrl = searchParams.get("category") || "All";
+  const searchFromUrl = searchParams.get("search") || "";
 
-  const [category, setCategory] = useState(initialCategory);
+  const [category, setCategory] = useState(categoryFromUrl);
   const [showSaleOnly, setShowSaleOnly] = useState(false);
   const [showInStockOnly, setShowInStockOnly] = useState(false);
   const [sortBy, setSortBy] = useState("newest");
 
   // Sync state with URL
-  useMemo(() => {
-    const params = new URLSearchParams(window.location.search);
-    const cat = params.get("category");
-    if (cat) setCategory(cat);
-  }, [location]);
+  useEffect(() => {
+    setCategory(categoryFromUrl);
+  }, [categoryFromUrl]);
 
   const filteredProducts = useMemo(() => {
     let result = [...products];
@@ -37,8 +36,8 @@ export default function Home() {
     }
 
     // Filter by Search
-    if (initialSearch) {
-      const q = initialSearch.toLowerCase();
+    if (searchFromUrl) {
+      const q = searchFromUrl.toLowerCase();
       result = result.filter(
         (p) => 
           p.name.toLowerCase().includes(q) || 
@@ -77,17 +76,17 @@ export default function Home() {
     }
 
     return result;
-  }, [products, category, initialSearch, showSaleOnly, showInStockOnly, sortBy]);
+  }, [products, category, searchFromUrl, showSaleOnly, showInStockOnly, sortBy]);
 
   const categories = ["All", "Hats", "Dresses", "Bags", "Tops"];
 
   return (
     <Layout>
       {/* Search Header */}
-      {initialSearch && (
+      {searchFromUrl && (
         <div className="bg-secondary py-8 border-b">
           <div className="container mx-auto px-4">
-            <h1 className="text-2xl font-bold uppercase mb-2">Search Results: "{initialSearch}"</h1>
+            <h1 className="text-2xl font-bold uppercase mb-2">Search Results: "{searchFromUrl}"</h1>
             <p className="text-muted-foreground">{filteredProducts.length} items found</p>
           </div>
         </div>
