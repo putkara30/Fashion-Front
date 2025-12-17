@@ -123,9 +123,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <h4 className="font-bold uppercase tracking-wider mb-6 text-sm">Help</h4>
             <ul className="space-y-3 text-sm text-neutral-400">
               <li><Link href="/orders" className="hover:text-white transition-colors">Track Order</Link></li>
-              <li><a href="#" className="hover:text-white transition-colors">Shipping & Returns</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Size Guide</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Contact Us</a></li>
+              <li><Link href="/shipping-returns" className="hover:text-white transition-colors">Shipping & Returns</Link></li>
+              <li><Link href="/size-guide" className="hover:text-white transition-colors">Size Guide</Link></li>
+              <li><Link href="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>
             </ul>
           </div>
 

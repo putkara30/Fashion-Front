@@ -11,7 +11,9 @@ import CartPage from "@/pages/cart";
 import CheckoutPage from "@/pages/checkout";
 import OrdersPage from "@/pages/orders";
 import AdminPage from "@/pages/admin";
-import ReportsPage from "@/pages/reports";
+import ContactPage from "@/pages/contact";
+import SizeGuidePage from "@/pages/size-guide";
+import ShippingReturnsPage from "@/pages/shipping-returns";
 
 function Router() {
   return (
@@ -23,6 +25,9 @@ function Router() {
       <Route path="/orders" component={OrdersPage} />
       <Route path="/admin" component={AdminPage} />
       <Route path="/reports" component={ReportsPage} />
+      <Route path="/contact" component={ContactPage} />
+      <Route path="/size-guide" component={SizeGuidePage} />
+      <Route path="/shipping-returns" component={ShippingReturnsPage} />
       <Route component={NotFound} />
     </Switch>
   );
