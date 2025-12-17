@@ -11,6 +11,7 @@ import CartPage from "@/pages/cart";
 import CheckoutPage from "@/pages/checkout";
 import OrdersPage from "@/pages/orders";
 import AdminPage from "@/pages/admin";
+import ReportsPage from "@/pages/reports";
 import ContactPage from "@/pages/contact";
 import SizeGuidePage from "@/pages/size-guide";
 import ShippingReturnsPage from "@/pages/shipping-returns";
