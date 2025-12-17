@@ -1,0 +1,213 @@
+Create a complete clothing e-commerce website called "ACE" using HTML, CSS, and JavaScript only (no backend). Build ALL the following subsystems:
+
+═══════════════════════════════════════════════
+PAGES NEEDED:
+═══════════════════════════════════════════════
+1. index.html - Main shop with product grid
+2. product.html - Individual product detail page
+3. cart.html - Shopping cart
+4. checkout.html - Checkout and order confirmation
+5. admin.html - Admin dashboard for product management
+6. reports.html - Analytics and reporting dashboard
+7. orders.html - Order status tracking page
+
+═══════════════════════════════════════════════
+SUBSYSTEM 1: PRODUCT CATEGORIZATION
+═══════════════════════════════════════════════
+- Categories: Hats, Dresses, Bags, Tops
+- Each product must have: name, photo, description, sizes (S/M/L/XL), colors, price, stock quantity
+- Tag system for products (e.g., "summer", "vintage", "sale")
+- Filter products by category
+- Filter by discount/sale items
+- Display stock status: "In Stock (23 items)" or "Pre-Order Available"
+
+═══════════════════════════════════════════════
+SUBSYSTEM 2: SEARCH INTERFACE
+═══════════════════════════════════════════════
+- Search bar on homepage (search by name, category, or tags)
+- Sort products by:
+  * Price (low to high, high to low)
+  * Popularity (view count)
+  * Rating (highest rated first)
+  * Freshness/Newest (date added)
+- Filter by:
+  * Category (Hats, Dresses, Bags, Tops)
+  * Discount/Sale items only
+  * In-stock vs Pre-order
+- Display number of results found
+- Show "No products found" message when search returns nothing
+
+═══════════════════════════════════════════════
+SUBSYSTEM 3: CART MANAGEMENT
+═══════════════════════════════════════════════
+- Add products to cart with selected size and color
+- Display cart with: product image, name, size, color, quantity, price
+- Increase/decrease quantity buttons
+- Remove item button
+- Display subtotal, discount amount, and total
+- Cart persists using localStorage
+- Cart icon shows item count badge
+- Empty cart message when no items
+
+═══════════════════════════════════════════════
+SUBSYSTEM 4: ORDER INTERFACE
+═══════════════════════════════════════════════
+- Checkout page with order summary
+- Delivery information form: name, address, phone, email
+- Display estimated delivery time: "3-5 business days"
+- Show product availability status in order summary
+- Order confirmation with order number (e.g., "ACE-2024-00123")
+- "Track Order" link
+- Order tracking page (orders.html) where user enters order number
+- Show mock order status:
+  * Order Placed (Dec 18, 2024)
+  * Processing (Dec 19, 2024)
+  * Shipped (Dec 20, 2024)
+  * Out for Delivery (Expected Dec 22, 2024)
+
+═══════════════════════════════════════════════
+SUBSYSTEM 5: COUPON & DISCOUNT SYSTEM
+═══════════════════════════════════════════════
+- Banner: "10% off your first purchase!"
+- Coupon input field in cart
+- Valid coupon codes:
+  * "FIRST10" - 10% off first order
+  * "SUMMER15" - 15% off
+  * "SALE20" - 20% off
+- 10% discount does NOT apply to already discounted items
+- Show original price with strikethrough if discount applied
+- Display discount amount separately in cart
+- Mark some products as "On Sale" (already discounted, no additional coupon)
+
+═══════════════════════════════════════════════
+SUBSYSTEM 6: RATING & REVIEW SYSTEM
+═══════════════════════════════════════════════
+- Display 5-star rating on each product (calculate average)
+- Show rating count (e.g., "4.5 stars (24 reviews)")
+- Product page shows individual reviews with:
+  * User name (mock: "John D.", "Sarah M.")
+  * Star rating (1-5 stars)
+  * Review date
+  * Review text
+  * "Verified Purchase" badge
+- Add review section with:
+  * Star selector (click to rate 1-5 stars)
+  * Review text area
+  * Submit button
+- Store reviews in localStorage
+- Sort reviews: Most Recent, Highest Rating, Lowest Rating
+- Only show "Write Review" option on products (mock as if user purchased)
+
+═══════════════════════════════════════════════
+SUBSYSTEM 7: PRODUCT MANAGEMENT (ADMIN)
+═══════════════════════════════════════════════
+Create admin.html page with:
+- Product list table showing: ID, Photo, Name, Category, Price, Stock, Status
+- "Add New Product" button opens form with fields:
+  * Product name
+  * Category dropdown
+  * Price input
+  * Stock quantity
+  * Description textarea
+  * Sizes (checkboxes: S, M, L, XL)
+  * Colors (input for color names)
+  * Upload image (placeholder upload button)
+  * Tags (comma-separated input)
+- "Edit" button on each product (opens form with existing data)
+- "Delete" button to remove product
+- Stock management:
+  * Update stock quantity
+  * Mark as "Low Stock" (under 10 items) with orange badge
+  * Mark as "Out of Stock" with red badge
+  * Enable/disable pre-orders toggle
+- Save all changes to localStorage
+- Changes reflect immediately on main shop page
+
+═══════════════════════════════════════════════
+SUBSYSTEM 8: REPORTING & ANALYTICS
+═══════════════════════════════════════════════
+Create reports.html dashboard with:
+
+**Sales Analytics:**
+- Total revenue (mock: $12,450)
+- Orders today (mock: 23)
+- Total orders this month (mock: 456)
+- Line chart showing sales last 7 days (use Chart.js or CSS bars)
+
+**Inventory Analytics:**
+- Total products: 48
+- In Stock: 35
+- Low Stock: 8 (list product names)
+- Out of Stock: 5 (list product names)
+- Most stocked category (bar chart or list)
+
+**Customer Behavior:**
+- Most viewed products (list top 5 with view count)
+- Best selling products (list top 5 with units sold)
+- Popular categories (pie chart or percentage bars)
+- Average order value: $85.50
+- Cart abandonment rate: 23%
+
+**Category Performance:**
+- Hats: 45 sold, $1,250 revenue
+- Dresses: 123 sold, $5,890 revenue
+- Bags: 67 sold, $3,200 revenue
+- Tops: 89 sold, $2,110 revenue
+
+Use fake/hardcoded data for all analytics.
+
+═══════════════════════════════════════════════
+TECHNICAL REQUIREMENTS:
+═══════════════════════════════════════════════
+- Use localStorage for ALL data persistence:
+  * Products
+  * Cart
+  * Wishlist
+  * Reviews
+  * Orders
+  * View counts
+- Responsive design (mobile-friendly)
+- Use placeholder images: https://via.placeholder.com/300x400
+- Modern CSS styling (use flexbox/grid)
+- Clean navigation menu on all pages
+- Beginner-friendly code comments
+- No frameworks (pure HTML/CSS/JS only)
+- No backend, no databases, no authentication
+
+═══════════════════════════════════════════════
+SAMPLE PRODUCTS TO INCLUDE (minimum 20):
+═══════════════════════════════════════════════
+HATS (5):
+- Vintage Fedora Hat - $29.99 - In Stock (45)
+- Baseball Cap Classic - $19.99 - In Stock (120)
+- Wide Brim Sun Hat - $34.99 - On Sale (was $45.99)
+- Beanie Winter Collection - $15.99 - Pre-Order
+- Bucket Hat Urban - $24.99 - In Stock (23)
+
+DRESSES (5):
+- Summer Floral Dress - $59.99 - In Stock (34)
+- Evening Cocktail Dress - $89.99 - Low Stock (8)
+- Casual Maxi Dress - $49.99 - On Sale (was $69.99)
+- Denim Shirt Dress - $54.99 - In Stock (56)
+- Wrap Midi Dress - $64.99 - Pre-Order
+
+BAGS (5):
+- Leather Tote Bag - $79.99 - In Stock (23)
+- Crossbody Mini Bag - $39.99 - In Stock (67)
+- Backpack Canvas - $44.99 - On Sale (was $59.99)
+- Clutch Evening Bag - $34.99 - Low Stock (5)
+- Shoulder Bag Classic - $49.99 - In Stock (45)
+
+TOPS (5):
+- Basic White T-Shirt - $19.99 - In Stock (200)
+- Striped Long Sleeve - $29.99 - In Stock (78)
+- Silk Blouse Elegant - $54.99 - On Sale (was $74.99)
+- Graphic Tee Vintage - $24.99 - Low Stock (9)
+- Crop Top Summer - $22.99 - Pre-Order
+
+═══════════════════════════════════════════════
+KEY FEATURES CHECKLIST:
+═══════════════════════════════════════════════
+✓ Search by name, category, tags
+✓ Sort by price, popularity, rating, newest
+✓ Filter by category, discount, sto

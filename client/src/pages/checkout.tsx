@@ -1,5 +1,5 @@
 import { Layout } from "@/components/layout";
-import { useCart } from "@/lib/cart-context";
+import { useStore } from "@/lib/store-context";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,70 +8,112 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { CheckCircle2, Truck } from "lucide-react";
 
-// Schema for form validation
 const checkoutSchema = z.object({
   firstName: z.string().min(2, "First name is required"),
   lastName: z.string().min(2, "Last name is required"),
   email: z.string().email("Invalid email address"),
+  phone: z.string().min(10, "Phone number is required"),
   address: z.string().min(5, "Address is required"),
   city: z.string().min(2, "City is required"),
   zip: z.string().min(4, "ZIP code is required"),
-  country: z.string().min(2, "Country is required"),
-  paymentMethod: z.enum(["card", "paypal"]),
-  cardNumber: z.string().optional(),
-  expiry: z.string().optional(),
-  cvc: z.string().optional(),
+  paymentMethod: z.enum(["card", "cod"]),
 });
 
 export default function CheckoutPage() {
-  const { cart, subtotal, discount, clearCart } = useCart();
+  const { cart, cartTotal, cartSubtotal, cartDiscount, clearCart, placeOrder } = useStore();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  
-  const discountAmount = subtotal * discount;
-  const total = subtotal - discountAmount;
+  const [orderComplete, setOrderComplete] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof checkoutSchema>>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
       paymentMethod: "card",
-      country: "United States"
     },
   });
 
-  // Redirect if cart is empty
   useEffect(() => {
-    if (cart.length === 0) {
+    if (cart.length === 0 && !orderComplete) {
       setLocation("/cart");
     }
-  }, [cart, setLocation]);
+  }, [cart, orderComplete, setLocation]);
 
   const onSubmit = (data: z.infer<typeof checkoutSchema>) => {
-    console.log("Order Data:", data);
-    console.log("Cart Items:", cart);
+    const orderId = `ACE-2024-${Math.floor(10000 + Math.random() * 90000)}`;
+    
+    placeOrder({
+      id: orderId,
+      date: new Date().toISOString().split('T')[0],
+      items: [...cart],
+      subtotal: cartSubtotal,
+      discount: cartDiscount,
+      total: cartTotal,
+      status: "Order Placed",
+      customer: {
+        name: `${data.firstName} ${data.lastName}`,
+        email: data.email,
+        address: data.address,
+        city: data.city,
+        zip: data.zip,
+        country: "US"
+      },
+      trackingHistory: [
+        { status: "Order Placed", date: new Date().toISOString().split('T')[0] }
+      ]
+    });
 
-    // Simulate processing
-    setTimeout(() => {
-      clearCart();
-      toast({
-        title: "Order Placed Successfully!",
-        description: `Thank you for your order, ${data.firstName}. Check your email for confirmation.`,
-        duration: 5000,
-      });
-      setLocation("/");
-    }, 1500);
+    setOrderComplete(orderId);
+    toast({
+      title: "Order Placed!",
+      description: `Your order #${orderId} has been confirmed.`,
+    });
   };
+
+  if (orderComplete) {
+    return (
+      <Layout>
+        <div className="container mx-auto px-4 py-20 text-center max-w-lg">
+          <div className="mb-6 flex justify-center">
+            <CheckCircle2 className="h-20 w-20 text-green-500" />
+          </div>
+          <h1 className="text-3xl font-display font-bold uppercase mb-4">Thank You!</h1>
+          <p className="text-muted-foreground text-lg mb-8">
+            Your order has been placed successfully. We've sent a confirmation email to your inbox.
+          </p>
+          
+          <div className="bg-secondary p-8 mb-8 text-left border border-border">
+            <p className="text-sm font-bold uppercase text-muted-foreground mb-1">Order Number</p>
+            <p className="text-2xl font-mono font-bold mb-6">{orderComplete}</p>
+            
+            <p className="text-sm font-bold uppercase text-muted-foreground mb-1">Estimated Delivery</p>
+            <p className="text-lg font-bold flex items-center gap-2">
+              <Truck className="h-5 w-5" /> 3-5 Business Days
+            </p>
+          </div>
+
+          <div className="grid gap-4">
+             <Button onClick={() => setLocation("/orders")} className="w-full rounded-none h-12 text-base font-bold uppercase">
+              Track Order
+            </Button>
+            <Button variant="outline" onClick={() => setLocation("/")} className="w-full rounded-none h-12 text-base font-bold uppercase">
+              Continue Shopping
+            </Button>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
 
   if (cart.length === 0) return null;
 
   return (
     <Layout>
       <div className="container mx-auto px-4 py-12">
-        <h1 className="text-3xl font-serif mb-8 text-center">Checkout</h1>
+        <h1 className="text-3xl font-display font-bold uppercase mb-8 text-center">Secure Checkout</h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-5xl mx-auto">
           
@@ -82,7 +124,7 @@ export default function CheckoutPage() {
                 
                 {/* Contact & Shipping */}
                 <div className="space-y-4">
-                  <h2 className="text-xl font-medium mb-4">Shipping Information</h2>
+                  <h2 className="text-lg font-bold uppercase border-b-2 border-black pb-2 mb-6">Shipping Address</h2>
                   
                   <div className="grid grid-cols-2 gap-4">
                     <FormField
@@ -90,9 +132,9 @@ export default function CheckoutPage() {
                       name="firstName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>First Name</FormLabel>
+                          <FormLabel className="uppercase text-xs font-bold">First Name</FormLabel>
                           <FormControl>
-                            <Input placeholder="Jane" {...field} className="rounded-none bg-background" />
+                            <Input placeholder="JANE" {...field} className="rounded-none bg-background border-2" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -103,9 +145,38 @@ export default function CheckoutPage() {
                       name="lastName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Last Name</FormLabel>
+                          <FormLabel className="uppercase text-xs font-bold">Last Name</FormLabel>
                           <FormControl>
-                            <Input placeholder="Doe" {...field} className="rounded-none bg-background" />
+                            <Input placeholder="DOE" {...field} className="rounded-none bg-background border-2" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="uppercase text-xs font-bold">Email</FormLabel>
+                          <FormControl>
+                            <Input placeholder="jane@example.com" {...field} className="rounded-none bg-background border-2" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="phone"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="uppercase text-xs font-bold">Phone</FormLabel>
+                          <FormControl>
+                            <Input placeholder="(555) 123-4567" {...field} className="rounded-none bg-background border-2" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -115,26 +186,12 @@ export default function CheckoutPage() {
 
                   <FormField
                     control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email</FormLabel>
-                        <FormControl>
-                          <Input placeholder="jane@example.com" {...field} className="rounded-none bg-background" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
                     name="address"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Address</FormLabel>
+                        <FormLabel className="uppercase text-xs font-bold">Street Address</FormLabel>
                         <FormControl>
-                          <Input placeholder="123 Fashion St" {...field} className="rounded-none bg-background" />
+                          <Input placeholder="123 FASHION ST" {...field} className="rounded-none bg-background border-2" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -147,9 +204,9 @@ export default function CheckoutPage() {
                       name="city"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>City</FormLabel>
+                          <FormLabel className="uppercase text-xs font-bold">City</FormLabel>
                           <FormControl>
-                            <Input placeholder="New York" {...field} className="rounded-none bg-background" />
+                            <Input placeholder="NEW YORK" {...field} className="rounded-none bg-background border-2" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -160,43 +217,20 @@ export default function CheckoutPage() {
                       name="zip"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>ZIP Code</FormLabel>
+                          <FormLabel className="uppercase text-xs font-bold">ZIP Code</FormLabel>
                           <FormControl>
-                            <Input placeholder="10001" {...field} className="rounded-none bg-background" />
+                            <Input placeholder="10001" {...field} className="rounded-none bg-background border-2" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
                   </div>
-                   <FormField
-                      control={form.control}
-                      name="country"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Country</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="rounded-none bg-background">
-                                <SelectValue placeholder="Select a country" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="United States">United States</SelectItem>
-                              <SelectItem value="Canada">Canada</SelectItem>
-                              <SelectItem value="United Kingdom">United Kingdom</SelectItem>
-                              <SelectItem value="France">France</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
                 </div>
 
                 {/* Payment */}
-                <div className="space-y-4 pt-6 border-t">
-                  <h2 className="text-xl font-medium mb-4">Payment</h2>
+                <div className="space-y-4 pt-6">
+                  <h2 className="text-lg font-bold uppercase border-b-2 border-black pb-2 mb-6">Payment Method</h2>
                   
                   <FormField
                     control={form.control}
@@ -209,20 +243,20 @@ export default function CheckoutPage() {
                             defaultValue={field.value}
                             className="flex flex-col space-y-1"
                           >
-                            <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormItem className="flex items-center space-x-3 space-y-0 border border-input p-4 hover:border-black cursor-pointer">
                               <FormControl>
                                 <RadioGroupItem value="card" />
                               </FormControl>
-                              <FormLabel className="font-normal">
-                                Credit Card
+                              <FormLabel className="font-bold uppercase cursor-pointer w-full">
+                                Credit / Debit Card
                               </FormLabel>
                             </FormItem>
-                            <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormItem className="flex items-center space-x-3 space-y-0 border border-input p-4 hover:border-black cursor-pointer">
                               <FormControl>
-                                <RadioGroupItem value="paypal" />
+                                <RadioGroupItem value="cod" />
                               </FormControl>
-                              <FormLabel className="font-normal">
-                                PayPal
+                              <FormLabel className="font-bold uppercase cursor-pointer w-full">
+                                Cash on Delivery
                               </FormLabel>
                             </FormItem>
                           </RadioGroup>
@@ -233,50 +267,33 @@ export default function CheckoutPage() {
                   />
 
                   {form.watch("paymentMethod") === "card" && (
-                    <div className="grid gap-4 mt-4 p-4 bg-secondary/30 border border-border">
-                       <FormField
-                        control={form.control}
-                        name="cardNumber"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Card Number (Mock)</FormLabel>
+                    <div className="grid gap-4 mt-4 p-6 bg-secondary/30 border border-border">
+                        <div className="bg-yellow-100 p-2 text-xs text-yellow-800 font-bold mb-2">MOCK PAYMENT - DO NOT USE REAL CARD</div>
+                        <FormItem>
+                          <FormLabel className="uppercase text-xs font-bold">Card Number</FormLabel>
+                          <FormControl>
+                            <Input placeholder="0000 0000 0000 0000" className="rounded-none bg-background border-2" />
+                          </FormControl>
+                        </FormItem>
+                      <div className="grid grid-cols-2 gap-4">
+                         <FormItem>
+                            <FormLabel className="uppercase text-xs font-bold">Expiry</FormLabel>
                             <FormControl>
-                              <Input placeholder="0000 0000 0000 0000" {...field} className="rounded-none bg-background" />
+                              <Input placeholder="MM/YY" className="rounded-none bg-background border-2" />
                             </FormControl>
                           </FormItem>
-                        )}
-                      />
-                      <div className="grid grid-cols-2 gap-4">
-                         <FormField
-                          control={form.control}
-                          name="expiry"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Expiry</FormLabel>
-                              <FormControl>
-                                <Input placeholder="MM/YY" {...field} className="rounded-none bg-background" />
-                              </FormControl>
-                            </FormItem>
-                          )}
-                        />
-                         <FormField
-                          control={form.control}
-                          name="cvc"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>CVC</FormLabel>
-                              <FormControl>
-                                <Input placeholder="123" {...field} className="rounded-none bg-background" />
-                              </FormControl>
-                            </FormItem>
-                          )}
-                        />
+                         <FormItem>
+                            <FormLabel className="uppercase text-xs font-bold">CVC</FormLabel>
+                            <FormControl>
+                              <Input placeholder="123" className="rounded-none bg-background border-2" />
+                            </FormControl>
+                          </FormItem>
                       </div>
                     </div>
                   )}
                 </div>
 
-                <Button type="submit" className="w-full rounded-none h-12 text-lg">
+                <Button type="submit" className="w-full rounded-none h-14 text-lg font-bold uppercase tracking-widest">
                   Place Order
                 </Button>
               </form>
@@ -284,40 +301,45 @@ export default function CheckoutPage() {
           </div>
 
           {/* Order Summary Sidebar */}
-          <div className="bg-secondary/20 p-8 h-fit border border-border">
-            <h2 className="font-serif text-xl mb-6">Your Order</h2>
-            <div className="space-y-4 max-h-80 overflow-auto pr-2 mb-6">
+          <div className="bg-secondary/20 p-8 h-fit border-2 border-black">
+            <h2 className="font-display text-xl font-bold uppercase mb-6">Your Order</h2>
+            <div className="space-y-4 max-h-80 overflow-auto pr-2 mb-6 scrollbar-thin scrollbar-thumb-black scrollbar-track-transparent">
               {cart.map((item) => (
-                <div key={`${item.id}-${item.selectedSize}-${item.selectedColor}`} className="flex justify-between text-sm">
+                <div key={`${item.id}-${item.selectedSize}-${item.selectedColor}`} className="flex justify-between text-sm py-2 border-b border-dashed last:border-0">
                   <div>
-                    <p className="font-medium">{item.name}</p>
-                    <p className="text-muted-foreground text-xs">Qty: {item.quantity} | {item.selectedSize}</p>
+                    <p className="font-bold uppercase">{item.name}</p>
+                    <p className="text-muted-foreground text-xs font-medium uppercase">Qty: {item.quantity} | {item.selectedSize} | {item.selectedColor}</p>
                   </div>
-                  <p>${(item.price * item.quantity).toFixed(2)}</p>
+                  <p className="font-medium">${(item.price * item.quantity).toFixed(2)}</p>
                 </div>
               ))}
             </div>
             
-            <div className="border-t pt-4 space-y-2">
+            <div className="border-t-2 border-black pt-4 space-y-2">
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span>${subtotal.toFixed(2)}</span>
+                <span className="text-muted-foreground uppercase font-bold text-xs">Subtotal</span>
+                <span>${cartSubtotal.toFixed(2)}</span>
               </div>
-              {discount > 0 && (
-                <div className="flex justify-between text-sm text-green-600">
-                  <span>Discount</span>
-                  <span>-${discountAmount.toFixed(2)}</span>
+              {cartDiscount > 0 && (
+                <div className="flex justify-between text-sm text-green-600 font-bold">
+                  <span className="uppercase text-xs">Discount</span>
+                  <span>-${cartDiscount.toFixed(2)}</span>
                 </div>
               )}
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Shipping</span>
+                <span className="text-muted-foreground uppercase font-bold text-xs">Shipping</span>
                 <span>Free</span>
               </div>
-              <div className="flex justify-between font-medium text-lg pt-2 border-t mt-2">
-                <span>Total</span>
-                <span>${total.toFixed(2)}</span>
+              <div className="flex justify-between font-black text-xl pt-4 border-t border-black/10 mt-2">
+                <span className="uppercase">Total</span>
+                <span>${cartTotal.toFixed(2)}</span>
               </div>
             </div>
+            
+             <div className="mt-6 flex items-center justify-center gap-2 text-muted-foreground text-xs font-medium bg-white p-2 border">
+                <Truck className="h-4 w-4" />
+                <span>Estimated Delivery: 3-5 Business Days</span>
+              </div>
           </div>
         </div>
       </div>

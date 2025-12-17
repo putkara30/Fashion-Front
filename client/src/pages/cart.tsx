@@ -1,17 +1,14 @@
 import { Layout } from "@/components/layout";
-import { useCart } from "@/lib/cart-context";
+import { useStore } from "@/lib/store-context";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Minus, Plus, Trash2, ArrowRight, ShieldCheck } from "lucide-react";
+import { Minus, Plus, Trash2, Tag, ArrowRight } from "lucide-react";
 import { useState } from "react";
 
 export default function CartPage() {
-  const { cart, removeFromCart, updateQuantity, subtotal, discount, applyCoupon, couponCode, clearCart } = useCart();
+  const { cart, removeFromCart, updateCartQuantity, cartSubtotal, cartTotal, cartDiscount, applyCoupon, couponCode } = useStore();
   const [couponInput, setCouponInput] = useState("");
-
-  const discountAmount = subtotal * discount;
-  const total = subtotal - discountAmount;
 
   const handleApplyCoupon = () => {
     if (!couponInput) return;
@@ -22,51 +19,53 @@ export default function CartPage() {
   return (
     <Layout>
       <div className="container mx-auto px-4 py-12 md:py-20">
-        <h1 className="text-3xl md:text-4xl font-serif font-medium mb-12 text-center">Your Shopping Bag</h1>
+        <h1 className="text-4xl font-display font-bold uppercase mb-12 text-center">Shopping Cart</h1>
 
         {cart.length === 0 ? (
-          <div className="text-center py-20 max-w-md mx-auto">
-            <p className="text-muted-foreground mb-8 text-lg">Your bag is currently empty.</p>
+          <div className="text-center py-20 max-w-md mx-auto border-2 border-dashed border-border">
+            <p className="text-muted-foreground mb-8 text-lg font-medium">Your cart is empty.</p>
             <Link href="/">
-              <Button className="w-full rounded-none h-12 text-base">Continue Shopping</Button>
+              <Button className="w-full rounded-none h-12 text-base font-bold uppercase tracking-widest">Start Shopping</Button>
             </Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
             
             {/* Cart Items */}
-            <div className="lg:col-span-2 space-y-8">
+            <div className="lg:col-span-2 space-y-0 border-t-2 border-black">
               {cart.map((item) => (
-                <div key={`${item.id}-${item.selectedSize}-${item.selectedColor}`} className="flex gap-6 py-6 border-b animate-in fade-in slide-in-from-bottom-4 duration-500">
-                  <div className="w-24 h-32 bg-secondary shrink-0">
+                <div key={`${item.id}-${item.selectedSize}-${item.selectedColor}`} className="flex gap-6 py-8 border-b border-border">
+                  <div className="w-24 h-32 bg-secondary shrink-0 border border-border">
                     <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                   </div>
                   
                   <div className="flex-1 flex flex-col justify-between">
                     <div>
                       <div className="flex justify-between items-start mb-2">
-                        <Link href={`/product/${item.id}`} className="font-medium hover:text-muted-foreground transition-colors">
+                        <Link href={`/product/${item.id}`} className="font-bold uppercase hover:underline">
                           {item.name}
                         </Link>
-                        <p className="font-medium">${(item.price * item.quantity).toFixed(2)}</p>
+                        <p className="font-bold">${(item.price * item.quantity).toFixed(2)}</p>
                       </div>
-                      <p className="text-sm text-muted-foreground mb-1">Size: {item.selectedSize} | Color: {item.selectedColor}</p>
-                      <p className="text-sm text-muted-foreground">${item.price.toFixed(2)} each</p>
+                      <p className="text-sm text-muted-foreground uppercase tracking-wide mb-1">Size: {item.selectedSize} | Color: {item.selectedColor}</p>
+                      <div className="flex gap-2">
+                         {item.isOnSale && <span className="text-[10px] bg-destructive text-destructive-foreground px-1.5 font-bold uppercase">Sale Item</span>}
+                      </div>
                     </div>
 
                     <div className="flex justify-between items-end">
-                      <div className="flex items-center border border-input w-fit">
+                      <div className="flex items-center border-2 border-input w-fit">
                         <button 
-                          onClick={() => updateQuantity(item.id, item.selectedSize, item.selectedColor, item.quantity - 1)}
-                          className="p-2 hover:bg-secondary transition-colors"
+                          onClick={() => updateCartQuantity(item.id, item.selectedSize, item.selectedColor, item.quantity - 1)}
+                          className="p-2 hover:bg-black hover:text-white transition-colors"
                           disabled={item.quantity <= 1}
                         >
                           <Minus className="h-3 w-3" />
                         </button>
-                        <span className="w-8 text-center text-sm">{item.quantity}</span>
+                        <span className="w-8 text-center text-sm font-bold">{item.quantity}</span>
                         <button 
-                          onClick={() => updateQuantity(item.id, item.selectedSize, item.selectedColor, item.quantity + 1)}
-                          className="p-2 hover:bg-secondary transition-colors"
+                          onClick={() => updateCartQuantity(item.id, item.selectedSize, item.selectedColor, item.quantity + 1)}
+                          className="p-2 hover:bg-black hover:text-white transition-colors"
                         >
                           <Plus className="h-3 w-3" />
                         </button>
@@ -74,9 +73,9 @@ export default function CartPage() {
                       
                       <button 
                         onClick={() => removeFromCart(item.id, item.selectedSize, item.selectedColor)}
-                        className="text-muted-foreground hover:text-destructive transition-colors text-sm underline underline-offset-4"
+                        className="text-muted-foreground hover:text-destructive transition-colors text-xs font-bold uppercase tracking-wider flex items-center gap-1"
                       >
-                        Remove
+                        <Trash2 className="h-3 w-3" /> Remove
                       </button>
                     </div>
                   </div>
@@ -86,70 +85,66 @@ export default function CartPage() {
 
             {/* Order Summary */}
             <div className="lg:col-span-1">
-              <div className="bg-secondary/30 p-8 sticky top-24">
-                <h2 className="font-serif text-xl mb-6">Order Summary</h2>
+              <div className="bg-secondary/50 p-8 border-2 border-border sticky top-24">
+                <h2 className="font-display text-xl font-bold uppercase mb-6 border-b-2 border-black pb-2">Order Summary</h2>
                 
                 <div className="space-y-4 mb-8">
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Subtotal</span>
-                    <span>${subtotal.toFixed(2)}</span>
+                    <span className="text-muted-foreground uppercase font-medium text-xs tracking-wide">Subtotal</span>
+                    <span className="font-bold">${cartSubtotal.toFixed(2)}</span>
                   </div>
                   
-                  {discount > 0 && (
-                     <div className="flex justify-between text-sm text-green-600">
-                      <span>Discount ({couponCode})</span>
-                      <span>-${discountAmount.toFixed(2)}</span>
+                  {cartDiscount > 0 && (
+                     <div className="flex justify-between text-sm text-green-600 font-bold">
+                      <span className="uppercase text-xs tracking-wide">Discount ({couponCode})</span>
+                      <span>-${cartDiscount.toFixed(2)}</span>
                     </div>
                   )}
 
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Shipping</span>
-                    <span>Free</span>
+                    <span className="text-muted-foreground uppercase font-medium text-xs tracking-wide">Shipping</span>
+                    <span className="font-bold">Calculated at Checkout</span>
                   </div>
 
-                  <div className="pt-4 border-t flex justify-between font-medium text-lg">
-                    <span>Total</span>
-                    <span>${total.toFixed(2)}</span>
+                  <div className="pt-4 border-t border-black/10 flex justify-between text-lg font-black">
+                    <span className="uppercase">Total</span>
+                    <span>${cartTotal.toFixed(2)}</span>
                   </div>
                 </div>
 
                 {/* Coupon */}
                 <div className="mb-8">
-                  <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2 block">
-                    Promo Code
+                  <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 block flex items-center gap-1">
+                    <Tag className="h-3 w-3" /> Promo Code
                   </label>
                   <div className="flex gap-2">
                     <Input 
-                      placeholder="Enter code" 
+                      placeholder="ENTER CODE" 
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
-                      className="bg-background rounded-none border-input focus-visible:ring-0"
+                      className="bg-background rounded-none border-2 border-input focus-visible:ring-0 focus-visible:border-black font-bold uppercase"
                     />
                     <Button 
                       variant="outline" 
-                      className="rounded-none"
+                      className="rounded-none border-2 border-black font-bold uppercase"
                       onClick={handleApplyCoupon}
-                      disabled={discount > 0}
                     >
                       Apply
                     </Button>
                   </div>
-                  {discount === 0 && (
-                     <p className="text-[10px] text-muted-foreground mt-2">Hint: Try "FIRST10"</p>
-                  )}
+                  <div className="mt-3 text-[10px] text-muted-foreground space-y-1">
+                    <p>Available Codes:</p>
+                    <p className="font-mono">FIRST10 (10% off)</p>
+                    <p className="font-mono">SUMMER15 (15% off)</p>
+                    <p className="font-mono">SALE20 (20% off)</p>
+                  </div>
                 </div>
 
                 <Link href="/checkout">
-                  <Button className="w-full rounded-none h-12 text-base group">
-                    Proceed to Checkout
-                    <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                  <Button className="w-full rounded-none h-14 text-lg font-bold uppercase tracking-widest group">
+                    Checkout <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                   </Button>
                 </Link>
-
-                <div className="mt-6 flex items-center justify-center gap-2 text-muted-foreground text-xs">
-                  <ShieldCheck className="h-4 w-4" />
-                  <span>Secure Checkout</span>
-                </div>
               </div>
             </div>
 
